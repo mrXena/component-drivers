@@ -1,8 +1,44 @@
 # component-drivers
 
+<p align="left">
+  <a href="https://github.com/mrXena/component-drivers/stargazers"><img src="https://img.shields.io/github/stars/mrXena/component-drivers?style=flat-square&logo=github&label=GitHub%20Stars" alt="GitHub stars"></a>
+  <a href="https://github.com/mrXena/component-drivers/network/members"><img src="https://img.shields.io/github/forks/mrXena/component-drivers?style=flat-square&logo=github&label=GitHub%20Forks" alt="GitHub forks"></a>
+  <a href="https://github.com/mrXena/component-drivers/actions/workflows/ci.yml"><img src="https://github.com/mrXena/component-drivers/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/Language-C11-00599C?style=flat-square" alt="C11">
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
+</p>
+
+简体中文 | [English](README_en.md)
+
 [mrX](https://github.com/mrXena/mrX) 可选外扩芯片驱动组件，提供 GPIO 扩展、ADC、DAC、PWM 与 SPI NOR Flash 芯片后端。
 各后端依赖 mrX 核心的外设类驱动框架；安装后由 CMake 自动收集 `components/` 下的源码，并由 HTC 自动加载
 `components/` 下的 HardTree binding。驱动仍由对应的 `MR_USE_DRIVER_*` 与总线驱动开关控制编译。
+
+[快速开始](#快速开始) · [包列表](#包列表) · [本地验证](#本地验证与持续集成) · [文档导航](#文档导航)
+
+## 架构概览
+
+```text
+Application -> mrX GPIO / ADC / DAC / PWM / FLASH APIs
+                          |
+                   components/<name>/   <- HardTree binding
+                          |
+                Platform GPIO / I2C / SPI -> external chip
+```
+
+## 目录结构
+
+```text
+component-drivers/
+├── gpio/      hc165, hc595, mcp23x17, pca9555, pcf8574
+├── adc/       ads1x15, mcp3008
+├── dac/       mcp4725, mcp4922
+├── pwm/       pca9685
+├── flash/     spi-nor
+├── tests/     drivers.hts, test_bindings.py, pca9555.c, serial.c
+└── ci/        run.py, README.md
+```
 
 ## 包列表
 
@@ -20,11 +56,14 @@
 | PWM   | `pca9685`  | [pwm/pca9685](pwm/pca9685/README.md)   | PCA9685 16 通道 12 位 I2C PWM       | PWM、I2C         |
 | FLASH | `spi-nor`  | [flash/spi-nor](flash/spi-nor/README.md) | 通用 JEDEC SPI NOR Flash            | FLASH、SPI       |
 
-## 安装
+## 快速开始
 
-在支持 `package` 命令的 mrX 根目录按需安装，`--path` 指定包所在子目录，`--ref` 可固定为标签或完整提交 ID：
+### 1. 安装驱动包
+
+准备 Git 与 Python 3.11+，先为工程安装目标平台。在 mrX `develop` 根目录按需安装组件，`--path` 指定包所在子目录，`--ref` 可固定为标签或完整提交 ID：
 
 ```bash
+python -m pip install -r scripts/requirements.txt
 python scripts package install https://github.com/mrXena/component-drivers.git --path gpio/pca9555 --ref main
 python scripts package status pca9555 --check
 python scripts kconfig
@@ -41,6 +80,28 @@ python scripts kconfig
 [packages]
 pca9555 = { git = "https://github.com/mrXena/component-drivers.git", path = "gpio/pca9555", ref = "main" }
 ```
+
+### 2. 连接控制器和芯片
+
+以 PCA9555 为例，在 Kconfig 启用 `MR_USE_DRIVER_GPIO` 和 `MR_USE_DRIVER_I2C`。在板级根节点内引用已有的 I2C 控制器标签 `i2c0`，按地址引脚修改 `addr`：
+
+```dts
+io16 {
+    compatible = "gpio,pca9555";
+    i2c = <&i2c0>;
+    addr = <0x20>;
+};
+```
+
+### 3. 生成并验证实例
+
+在 mrX 根目录执行 `python scripts htc -i board.hts`，重新构建。先初始化控制器，再用 `mr_driver_find("io16")` 查找扩展端口。完整调用顺序见 [PCA9555 示例](gpio/pca9555/README.md#快速上手)。
+
+| 现象 | 检查顺序 |
+|---|---|
+| HTC 找不到 binding | 检查 `components/pca9555/` 下的 `.binding.toml`、`compatible` 和 HTC 的默认扫描选项 |
+| 找不到 `io16` | 核对节点名和状态、生成的 `mr_hardgen.h`、驱动开关、参与链接的源码和注册段 |
+| I2C 无应答 | 核对控制器初始化、供电、上拉与 7 位地址，确认没有把读写位算进地址 |
 
 ## 通用行为
 
@@ -70,6 +131,24 @@ pca9555 = { git = "https://github.com/mrXena/component-drivers.git", path = "gpi
 1. 在 `<外设类别>/<包名>/` 下放置源码、binding、`package.toml` 和 `README.md`。将文档与驱动一起映射到 `components/<包名>/`。
 2. 在包内说明硬件接线、Kconfig 开关、HardTree 属性、最小节点、C 示例和限制。示例节点名应与 `mr_driver_find()` 一致。
 3. 更新上方索引，补充 `tests/` 中的测试，按 [CI 说明](ci/README.md) 验证。公共 API 见 [mrX 驱动文档](https://github.com/mrXena/mrX/blob/develop/document/drivers/README.md)。
+
+## 本地验证与持续集成
+
+使用 Windows 和 MinGW-w64 GCC。Win64 任务逐包检查安装文件并校验 binding，再通过仿真总线验证 PCA9555、MCP3008 和 HC595。其余芯片仍需结合实板验证。
+
+在本仓库根目录执行。假设已将 mrX 的 `develop` 分支检出到相邻的 `../mrX`，并安装所需工具链：
+
+```bash
+python -m pip install -r ../mrX/scripts/requirements.txt
+python ci/run.py --list
+python ci/run.py --mrx ../mrX --job win64
+```
+
+## 文档导航
+
+- [测试源码](tests/drivers.hts) · [详细说明](#包列表)
+- [mrX · 工程接入](https://github.com/mrXena/mrX/blob/develop/document/usage.md) · [包管理](https://github.com/mrXena/mrX/blob/develop/document/scripts/package/package.md) · [框架测试](https://github.com/mrXena/mrX/blob/develop/document/test/test.md)
+- [测试矩阵与工具链](ci/README.md) · [GitHub Actions](https://github.com/mrXena/component-drivers/actions/workflows/ci.yml)
 
 ## 许可证
 
