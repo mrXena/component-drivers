@@ -1,0 +1,11 @@
+[package]
+name = "pca9555"
+version = "1.0.0"
+description = "NXP PCA9555 16-bit I2C GPIO expander driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"gpio_pca9555.c" = "components/pca9555/gpio_pca9555.c"
+"gpio_pca9555.binding.toml" = "components/pca9555/gpio_pca9555.binding.toml"

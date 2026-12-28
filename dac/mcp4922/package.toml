@@ -1,0 +1,11 @@
+[package]
+name = "mcp4922"
+version = "1.0.0"
+description = "Microchip MCP4922 dual 12-bit SPI DAC driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"dac_mcp4922.c" = "components/mcp4922/dac_mcp4922.c"
+"dac_mcp4922.binding.toml" = "components/mcp4922/dac_mcp4922.binding.toml"

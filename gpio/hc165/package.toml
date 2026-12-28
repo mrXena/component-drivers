@@ -1,0 +1,11 @@
+[package]
+name = "hc165"
+version = "1.0.0"
+description = "74HC165 parallel-in serial-out GPIO expander driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"gpio_hc165.c" = "components/hc165/gpio_hc165.c"
+"gpio_hc165.binding.toml" = "components/hc165/gpio_hc165.binding.toml"

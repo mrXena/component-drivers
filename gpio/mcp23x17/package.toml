@@ -1,0 +1,11 @@
+[package]
+name = "mcp23x17"
+version = "1.0.0"
+description = "Microchip MCP23017/MCP23S17 16-bit GPIO expander driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"gpio_mcp23x17.c" = "components/mcp23x17/gpio_mcp23x17.c"
+"gpio_mcp23x17.binding.toml" = "components/mcp23x17/gpio_mcp23x17.binding.toml"

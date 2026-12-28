@@ -1,0 +1,11 @@
+[package]
+name = "ads1x15"
+version = "1.0.0"
+description = "TI ADS1015/ADS1115 I2C 4-channel ADC driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"adc_ads1x15.c" = "components/ads1x15/adc_ads1x15.c"
+"adc_ads1x15.binding.toml" = "components/ads1x15/adc_ads1x15.binding.toml"

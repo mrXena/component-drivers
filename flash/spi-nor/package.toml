@@ -1,0 +1,11 @@
+[package]
+name = "spi-nor"
+version = "1.0.0"
+description = "Generic JEDEC SPI NOR flash driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"flash_spi_nor.c" = "components/spi-nor/flash_spi_nor.c"
+"flash_spi_nor.binding.toml" = "components/spi-nor/flash_spi_nor.binding.toml"

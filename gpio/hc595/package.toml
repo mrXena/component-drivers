@@ -1,0 +1,11 @@
+[package]
+name = "hc595"
+version = "1.0.0"
+description = "74HC595 serial-in parallel-out GPIO expander driver for mrX"
+authors = ["MacRsh"]
+license = "Apache-2.0"
+repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+
+[files]
+"gpio_hc595.c" = "components/hc595/gpio_hc595.c"
+"gpio_hc595.binding.toml" = "components/hc595/gpio_hc595.binding.toml"
