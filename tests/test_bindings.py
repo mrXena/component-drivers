@@ -12,6 +12,7 @@ class DriverBindings(BindingFixture, unittest.TestCase):
                 folder = package_root(name) / "components" / name
                 self.assertTrue(list(folder.glob("*.c")))
                 self.assertTrue(list(folder.glob("*.binding.toml")))
+                self.assertTrue((folder / "README.md").is_file())
 
     def test_pca9685_binding_matches_driver_limits(self) -> None:
         bindings = self._load_repo_bindings((

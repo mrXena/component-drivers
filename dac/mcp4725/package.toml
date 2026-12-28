@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/mcp4725/README.md"
 "dac_mcp4725.c" = "components/mcp4725/dac_mcp4725.c"
 "dac_mcp4725.binding.toml" = "components/mcp4725/dac_mcp4725.binding.toml"

@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/pcf8574/README.md"
 "gpio_pcf8574.c" = "components/pcf8574/gpio_pcf8574.c"
 "gpio_pcf8574.binding.toml" = "components/pcf8574/gpio_pcf8574.binding.toml"

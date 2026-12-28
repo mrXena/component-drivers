@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/pca9555/README.md"
 "gpio_pca9555.c" = "components/pca9555/gpio_pca9555.c"
 "gpio_pca9555.binding.toml" = "components/pca9555/gpio_pca9555.binding.toml"

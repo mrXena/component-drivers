@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/hc595/README.md"
 "gpio_hc595.c" = "components/hc595/gpio_hc595.c"
 "gpio_hc595.binding.toml" = "components/hc595/gpio_hc595.binding.toml"

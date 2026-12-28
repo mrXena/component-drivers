@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/pca9685/README.md"
 "pwm_pca9685.c" = "components/pca9685/pwm_pca9685.c"
 "pwm_pca9685.binding.toml" = "components/pca9685/pwm_pca9685.binding.toml"

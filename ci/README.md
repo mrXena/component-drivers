@@ -2,7 +2,8 @@
 
 [![CI](https://github.com/mrXena/component-drivers/actions/workflows/ci.yml/badge.svg)](https://github.com/mrXena/component-drivers/actions/workflows/ci.yml)
 
-`tests/test_bindings.py` 分别安装 11 个包，并验证 PCA9685 与 MCP23x17 的属性边界。
+`tests/test_bindings.py` 分别安装 11 个包，检查源码、binding 和 `README.md` 是否随包安装，
+并验证 PCA9685 与 MCP23x17 的属性边界。
 `tests/drivers.hts` 为全部驱动建立实例，执行严格 Binding 校验、编译和链接。
 `external_drivers` 套件通过 Windows 仿真总线验证 PCA9555 的寄存器和断开错误、
 MCP3008 的 SPI 转换帧、HC595 的 GPIO 输出与锁存。

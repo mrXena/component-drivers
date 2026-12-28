@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/ads1x15/README.md"
 "adc_ads1x15.c" = "components/ads1x15/adc_ads1x15.c"
 "adc_ads1x15.binding.toml" = "components/ads1x15/adc_ads1x15.binding.toml"

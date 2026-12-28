@@ -7,5 +7,6 @@ license = "Apache-2.0"
 repository = "https://github.com/mrXena/component-drivers"
 
 [files]
+"README.md" = "components/mcp3008/README.md"
 "adc_mcp3008.c" = "components/mcp3008/adc_mcp3008.c"
 "adc_mcp3008.binding.toml" = "components/mcp3008/adc_mcp3008.binding.toml"
