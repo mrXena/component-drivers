@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "NXP PCF8574/PCF8574A 8-bit I2C GPIO expander driver for mrX"
 authors = ["MacRsh"]
 license = "Apache-2.0"
-repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+repository = "https://github.com/mrXena/component-drivers"
 
 [files]
 "gpio_pcf8574.c" = "components/pcf8574/gpio_pcf8574.c"

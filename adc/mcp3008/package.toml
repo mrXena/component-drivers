@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Microchip MCP3008 8-channel SPI ADC driver for mrX"
 authors = ["MacRsh"]
 license = "Apache-2.0"
-repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+repository = "https://github.com/mrXena/component-drivers"
 
 [files]
 "adc_mcp3008.c" = "components/mcp3008/adc_mcp3008.c"

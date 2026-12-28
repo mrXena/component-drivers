@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Microchip MCP4922 dual 12-bit SPI DAC driver for mrX"
 authors = ["MacRsh"]
 license = "Apache-2.0"
-repository = "https://github.com/Mac-Rsh/mrX-component-drivers"
+repository = "https://github.com/mrXena/component-drivers"
 
 [files]
 "dac_mcp4922.c" = "components/mcp4922/dac_mcp4922.c"
