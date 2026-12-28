@@ -1,0 +1,17 @@
+/dts-v1/;
+/ {
+    ext_i2c: ext-i2c { compatible = "win,i2c"; };
+    ext_spi: ext-spi { compatible = "win,spi"; win,cs-num = <4>; };
+    ext_gpio: ext-gpio { compatible = "win,gpio"; };
+    ext_pca: ext-pca { compatible = "gpio,pca9555"; i2c = <&ext_i2c>; addr = <0x20>; };
+    ext_adc: ext-adc { compatible = "adc,mcp3008"; spi = <&ext_spi 0>; };
+    ext-ads { compatible = "adc,ads1x15"; i2c = <&ext_i2c>; addr = <0x48>; resolution = <16>; status = "defer"; };
+    ext-dac { compatible = "dac,mcp4725"; i2c = <&ext_i2c>; addr = <0x60>; status = "defer"; };
+    ext-dac2 { compatible = "dac,mcp4922"; spi = <&ext_spi 1>; status = "defer"; };
+    ext-flash { compatible = "flash,spi-nor"; spi = <&ext_spi 2>; status = "defer"; };
+    ext-pwm { compatible = "pwm,pca9685"; i2c = <&ext_i2c>; addr = <0x40>; status = "defer"; };
+    ext-pcf { compatible = "gpio,pcf8574"; i2c = <&ext_i2c>; addr = <0x21>; status = "defer"; };
+    ext-mcp { compatible = "gpio,mcp23x17"; spi = <&ext_spi 3>; addr = <0>; status = "defer"; };
+    ext-input { compatible = "gpio,hc165"; clk = <&ext_gpio 0>; sh = <&ext_gpio 1>; qh = <&ext_gpio 2>; status = "defer"; };
+    ext_output: ext-output { compatible = "gpio,hc595"; ser = <&ext_gpio 3>; srclk = <&ext_gpio 4>; rclk = <&ext_gpio 5>; };
+};
