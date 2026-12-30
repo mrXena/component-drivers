@@ -1,11 +1,16 @@
-# MCP23017 / MCP23S17 GPIO 扩展（GPIO-MCP23x17）
+# MCP23017 / MCP23S17 GPIO 扩展
 
-通过 I2C（MCP23017）或 SPI（MCP23S17）总线驱动 16 位 GPIO 扩展芯片，将其 GPA0~7（引脚 `0`~`7`）与 GPB0~7（引脚 `8`~`15`）呈现为标准 [GPIO 驱动](https://github.com/mrXena/mrX/blob/develop/document/drivers/gpio/gpio.md) 端口。
+通过 I2C（MCP23017）或 SPI（MCP23S17）总线驱动 16 位 GPIO 扩展芯片，将其 GPA0~7（引脚 `0`~`7`）与 GPB0 ~7（引脚 `8`~`15`）呈现为标准 [GPIO 驱动](https://github.com/mrXena/mrX/blob/develop/documents/drivers/gpio/gpio.md) 端口。
 
-| 项目     | 说明                                                                                                                                              |
-|----------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+[功能概览](#功能概览) · [安装与配置](#安装与配置) · [快速上手](#快速上手) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+
+## 功能概览
+
+| 项目     | 说明                                                                                                                                                   |
+|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 包名     | `mcp23x17`                                                                                                                                             |
 | 启用方式 | 随 `MR_USE_DRIVER_GPIO` 与（`MR_USE_DRIVER_I2C` 或 `MR_USE_DRIVER_SPI`）编译，由 HardTree `compatible = "gpio_mcp23x17"` 或 `"gpio,mcp23x17"` 节点触发 |
-| 头文件   | 复用 `<mrX/drivers/gpio/mr_gpio.h>`                                                                                                               |
+| 头文件   | 复用 `<mrX/drivers/gpio/mr_gpio.h>`                                                                                                                    |
 
 ## 安装与配置
 
@@ -17,7 +22,7 @@ python scripts package status mcp23x17 --check
 python scripts kconfig
 ```
 
-## 接线与 HardTree 示例
+### 接线与 HardTree 示例
 
 两种芯片都要保持 RESET 为高。按型号选择一种接法：
 
@@ -34,10 +39,9 @@ io16 {
 };
 ```
 
-在 mrX 根目录运行 `python scripts htc -i board.hts`，重新构建工程。手动管理源码时加入
-`components/mcp23x17/` 下的 C 文件。属性约束见同目录的 [binding](gpio_mcp23x17.binding.toml)。
+在 mrX 根目录运行 `python scripts htc -i board.hts`，重新构建工程。手动管理源码时加入 `components/mcp23x17/` 下的 C 文件。属性约束见同目录的 [binding](gpio_mcp23x17.binding.toml)。
 
-## HardTree 属性
+### HardTree 属性
 
 | 属性          | 必需   | 默认值    | 说明                                                            |
 |---------------|--------|-----------|-----------------------------------------------------------------|
@@ -51,8 +55,7 @@ io16 {
 
 ## 快速上手
 
-先对底层总线控制器执行 `mr_driver_setup()`，使用期间保持其有效。关闭总线前，先停止访问并关闭外设。
-共享总线时按完整操作串行访问，避免在中断中调用。短传输视为失败；恢复总线后核对芯片状态，再决定是否重发配置。
+先对底层总线控制器执行 `mr_driver_setup()`，使用期间保持其有效。关闭总线前，先停止访问并关闭外设。共享总线时按完整操作串行访问，避免在中断中调用。短传输视为失败；恢复总线后核对芯片状态，再决定是否重发配置。
 
 ```c
 #include <mrX/drivers/gpio/mr_gpio.h>
@@ -93,3 +96,19 @@ void mcp23x17_example(void) {
 - **首次初始化与 SPI 寻址**：上游总线校验（未就绪返回 `-MR_ENODEV`，地址或总线非法返回 `-MR_EINVAL`）与芯片初始化仅在 `mr_gpio_configure` 中执行，读写或回读前须先成功调用至少一次 `mr_gpio_configure`。首次配置时驱动将 `IOCON` 设为 `BANK=0`、`HAEN=1`，并清零 `GPINTEN` 与 `POLARITY` 寄存器（极性反相统一由 GPIO 公共层 `invert_mask` 处理）。由于 MCP23S17 复位后 `HAEN=0`，第一次写 `IOCON` 固定使用 SPI 地址 `0`，此后事务再使用 HardTree 的 `addr`；因此多片共用片选时切勿同时接管未启用 `HAEN` 的芯片，RESET 引脚需由外部保持释放。
 - **输出预装与端口写**：配置输出模式时先写 `OLAT` 再切换 `IODIR`，避免切换瞬间输出旧锁存值。`mr_gpio_port_write` 仅更新当前配置为输出的引脚，输入引脚的锁存位保持不变；两字节端口操作分两次单字节总线事务完成，不保证 16 位原子性，且 SPI 模式请求 1 MHz（校验实际生效速率在 `(0, 1 MHz]`）、Mode 0、8 位、MSB First、Master，不匹配时返回 `-MR_ENOSYS`。
 - **并发与上下文**：总线事务为同步阻塞操作，内部无互斥锁，多执行流并发访问同一实例需由调用方或总线层序列化，不可在 ISR 中调用。
+
+## 常见问题
+
+核对芯片型号和总线类型：MCP23017 使用 I2C，MCP23S17 使用 SPI。
+
+## 本地验证与持续集成
+
+分别测试 GPA 和 GPB 各一个输入，确认引脚编号与寄存器组对应。仓库的 [CI 检查](https://github.com/mrXena/component-drivers/blob/main/ci/README.md) 覆盖安装文件和 binding，接线与电气特性需在目标板验证。
+
+## 文档导航
+
+[组件列表](https://github.com/mrXena/component-drivers#功能概览) · [mrX GPIO 接口](https://github.com/mrXena/mrX/blob/develop/documents/drivers/gpio/gpio.md) · [安装清单](https://github.com/mrXena/component-drivers/blob/main/gpio/mcp23x17/package.toml)
+
+## 许可证
+
+[Apache-2.0](https://github.com/mrXena/component-drivers/blob/main/LICENSE)

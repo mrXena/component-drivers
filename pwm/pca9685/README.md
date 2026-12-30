@@ -2,10 +2,15 @@
 
 I2C 接口的 16 通道 12 位外部 PWM 控制器，通过标准 PWM 驱动接口提供连续、边沿对齐输出能力。
 
-| 项目     | 说明                                                                                                                  |
-|----------|-----------------------------------------------------------------------------------------------------------------------|
+[功能概览](#功能概览) · [安装与配置](#安装与配置) · [快速上手](#快速上手) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+
+## 功能概览
+
+| 项目     | 说明                                                                                                                     |
+|----------|--------------------------------------------------------------------------------------------------------------------------|
+| 包名     | `pca9685`                                                                                                                |
 | 启用方式 | 随 `MR_USE_DRIVER_PWM` 与 `MR_USE_DRIVER_I2C` 编译，由 HardTree `compatible = "pwm_pca9685"` 或 `"pwm,pca9685"` 节点触发 |
-| 头文件   | 复用 `<mrX/drivers/pwm/mr_pwm.h>`                                                                                     |
+| 头文件   | 复用 `<mrX/drivers/pwm/mr_pwm.h>`                                                                                        |
 
 ## 安装与配置
 
@@ -17,9 +22,9 @@ python scripts package status pca9685 --check
 python scripts kconfig
 ```
 
-## 接线与 HardTree 示例
+### 接线与 HardTree 示例
 
-示例将地址脚全部接低，使用 LED0 输出 PWM。确认输出参数后将 OE 拉低。舵机应由合适的独立电源供电并与控制器共地。 SDA、SCL 需要上拉，`addr` 填未左移的 7 位地址。
+示例将地址脚全部接低，使用 LED0 输出 PWM。确认输出参数后将 OE 拉低。舵机应由合适的独立电源供电并与控制器共地。SDA、SCL 需要上拉，`addr` 填未左移的 7 位地址。
 
 将以下节点加入 `board.hts` 的根节点内，替换 `i2c0` 为板上的控制器标签。节点名与下方 `mr_driver_find()` 的参数一致。
 
@@ -31,10 +36,9 @@ servo {
 };
 ```
 
-在 mrX 根目录运行 `python scripts htc -i board.hts`，重新构建工程。手动管理源码时加入
-`components/pca9685/` 下的 C 文件。属性约束见同目录的 [binding](pwm_pca9685.binding.toml)。
+在 mrX 根目录运行 `python scripts htc -i board.hts`，重新构建工程。手动管理源码时加入 `components/pca9685/` 下的 C 文件。属性约束见同目录的 [binding](pwm_pca9685.binding.toml)。
 
-## HardTree 属性
+### HardTree 属性
 
 | 属性            | 必需 | 默认值     | 说明                                                         |
 |-----------------|------|------------|--------------------------------------------------------------|
@@ -47,8 +51,7 @@ servo {
 
 ## 快速上手
 
-先对底层总线控制器执行 `mr_driver_setup()`，使用期间保持其有效。关闭总线前，先停止访问并关闭外设。
-共享总线时按完整操作串行访问，避免在中断中调用。短传输视为失败；恢复总线后核对芯片状态，再决定是否重发配置。
+先对底层总线控制器执行 `mr_driver_setup()`，使用期间保持其有效。关闭总线前，先停止访问并关闭外设。共享总线时按完整操作串行访问，避免在中断中调用。短传输视为失败；恢复总线后核对芯片状态，再决定是否重发配置。
 
 ```c
 #include <mrX/drivers/pwm/mr_pwm.h>
@@ -94,4 +97,18 @@ mr_err_t pca9685_servo_ch0(void) {
 - **单事务原子提交**：`mr_pwm_update` 支持已配置通道的 `PWM` / `INACTIVE` / `ACTIVE` 状态（`HIGH_Z` 返回 `-MR_ENOSYS`），不接受重复通道或超过 16 个条目。所有通道寄存器（共 65 字节）通过单次 I2C `STOP` 事务提交，底层 I2C 控制器必须支持 65 字节单消息传输；若传输失败，软件状态保持上一次成功快照，应用需重发目标以重新同步硬件输出。
 - **不支持的功能与停机行为**：不支持故障保护、硬件同步信号（signal）、周期边界更新与异步等待事件。`shutdown` / `del` 会通过 PWM 公共层 `pwm_deinit` 自动停止当前运行中的通道（经 I2C 提交 full-off），因此停机期间底层 I2C 控制器需保持可用。
 
-公共接口见 [mrX PWM 驱动文档](https://github.com/mrXena/mrX/blob/develop/document/drivers/pwm/pwm.md)。
+## 常见问题
+
+没有波形时，检查 OE 电平、通道使能状态和更新操作。
+
+## 本地验证与持续集成
+
+在负载安全的条件下，用示波器核对输出频率和占空比。仓库的 [CI 检查](https://github.com/mrXena/component-drivers/blob/main/ci/README.md) 覆盖安装文件和 binding，接线与电气特性需在目标板验证。
+
+## 文档导航
+
+[组件列表](https://github.com/mrXena/component-drivers#功能概览) · [mrX PWM 接口](https://github.com/mrXena/mrX/blob/develop/documents/drivers/pwm/pwm.md) · [安装清单](https://github.com/mrXena/component-drivers/blob/main/pwm/pca9685/package.toml)
+
+## 许可证
+
+[Apache-2.0](https://github.com/mrXena/component-drivers/blob/main/LICENSE)

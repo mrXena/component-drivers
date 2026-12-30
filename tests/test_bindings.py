@@ -1,12 +1,19 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
 """Chip-specific HardTree constraints using the framework's compiler fixture."""
 
 import unittest
+
 from ci.common.fixtures import BindingFixture, package_root
 from ci.dependencies import REPOSITORIES
 
 
 class DriverBindings(BindingFixture, unittest.TestCase):
-    def test_individual_installations(self):
+    """Binding constraints for the packages in component-drivers."""
+
+    def test_individual_installations(self) -> None:
+        """Check every package installs its source, binding and guide."""
         for name in REPOSITORIES["component-drivers"]["packages"]:
             with self.subTest(package=name):
                 folder = package_root(name) / "components" / name
@@ -15,11 +22,13 @@ class DriverBindings(BindingFixture, unittest.TestCase):
                 self.assertTrue((folder / "README.md").is_file())
 
     def test_pca9685_binding_matches_driver_limits(self) -> None:
+        """Check PCA9685 address and oscillator limits."""
         bindings = self._load_repo_bindings((
             "components/pca9685/pwm_pca9685.binding.toml",
             "drivers/pwm/pwm-controller.binding.toml",
             "platform/drivers/i2c/i2c.binding.toml",
         ))
+        # Each case is (address, oscillator-hz, expected valid).
         for addr, oscillator, ok in (
             (0x3f, None, False), (0x40, None, True), (0x6f, None, True),
             (0x70, None, False), (0x71, None, True), (0x77, None, True),
@@ -50,12 +59,14 @@ class DriverBindings(BindingFixture, unittest.TestCase):
                                  result.diagnostics.format_all())
 
     def test_mcp23x17_binding_bus_specific_address(self) -> None:
+        """Check MCP23x17 address limits depend on the selected bus."""
         bindings = self._load_repo_bindings((
             "components/mcp23x17/gpio_mcp23x17.binding.toml",
             "drivers/gpio/gpio-controller.binding.toml",
             "platform/drivers/i2c/i2c.binding.toml",
             "platform/drivers/spi/spi.binding.toml",
         ))
+        # Each case is (bus property, ((address, expected valid), ...)).
         for bus, addresses in (
             ("spi = <&spi0 0>;", ((0, True), (7, True), (8, False),
                                   (0x20, False), (0x27, False))),
@@ -88,6 +99,7 @@ class DriverBindings(BindingFixture, unittest.TestCase):
                     self.assertEqual(result.ok, ok,
                                      result.diagnostics.format_all())
 
+        # Check the address property is required.
         missing_addr_hts = """
 /dts-v1/;
 / {
