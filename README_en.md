@@ -15,9 +15,9 @@
 DACs, PWM controllers and SPI NOR flash. Install only the chips on your board.
 Multiple packages can share the same platform.
 
-[Features](#features) · [Installation and configuration](#installation-and-configuration) · [Quick start](#quick-start) · [Behavior and limitations](#behavior-and-limitations) · [Troubleshooting](#troubleshooting) · [Local checks and CI](#local-checks-and-ci)
+[Quick Start](#quick-start) · [Documentation](documents/README.md) · [Local checks and CI](#local-checks-and-ci)
 
-## Architecture
+## Architecture Overview
 
 ```text
 Application -> mrX GPIO / ADC / DAC / PWM / FLASH APIs
@@ -27,21 +27,7 @@ Application -> mrX GPIO / ADC / DAC / PWM / FLASH APIs
                 Platform GPIO / I2C / SPI -> external chip
 ```
 
-## Repository layout
-
-```text
-component-drivers/
-├── gpio/       # hc165, hc595, mcp23x17, pca9555, pcf8574
-├── adc/        # ads1x15, mcp3008
-├── dac/        # mcp4725, mcp4922
-├── pwm/        # pca9685
-├── flash/      # spi-nor
-├── documents/  # Documentation index
-├── tests/      # drivers.hts, test_bindings.py, pca9555.c, serial.c
-└── ci/         # run.py, README.md
-```
-
-## Features
+## Key Features
 
 | Package                                  | Device                                           | Connection |
 |------------------------------------------|--------------------------------------------------|------------|
@@ -59,6 +45,20 @@ component-drivers/
 
 Each link opens the package guide (Chinese) with pin assignments, HardTree
 properties and C examples.
+
+## Directory Structure
+
+```text
+component-drivers/
+├── gpio/       # hc165, hc595, mcp23x17, pca9555, pcf8574
+├── adc/        # ads1x15, mcp3008
+├── dac/        # mcp4725, mcp4922
+├── pwm/        # pca9685
+├── flash/      # spi-nor
+├── documents/  # Documentation index
+├── tests/      # drivers.hts, test_bindings.py, pca9555.c, serial.c
+└── ci/         # run.py, README.md
+```
 
 ## Installation and configuration
 
@@ -81,7 +81,7 @@ peripheral switches each driver depends on, such as `MR_USE_DRIVER_GPIO`,
 `MR_USE_DRIVER_I2C`, `MR_USE_DRIVER_SPI`, `MR_USE_DRIVER_ADC`, `MR_USE_DRIVER_DAC`,
 `MR_USE_DRIVER_PWM` and `MR_USE_DRIVER_FLASH`. The switches and dependencies
 required by each package are documented in the package README linked
-in [Features](#features). The example enables `MR_USE_DRIVER_GPIO` in Kconfig.
+in [Features](#key-features). The example enables `MR_USE_DRIVER_GPIO` in Kconfig.
 CMake collects the installed sources automatically and HTC loads the binding
 from the same directory. When maintaining the project manually, add the C files
 under `components/hc595/` to the build.
@@ -101,7 +101,7 @@ The offline guide is `components/<package>/README.md`. In the early tag
 `v1.0.0`, the docs live only on the repository front page and are not installed
 with the package.
 
-## Quick start
+## Quick Start
 
 Add this node inside the root of `board.hts`. Replace `gpio0` and the three pin
 numbers with your wiring.
@@ -156,10 +156,10 @@ python ci/run.py --list
 python ci/run.py --mrx ../mrX --job win64
 ```
 
-## Documentation
+## Documentation Navigation
 
 - [Package and documentation index](documents/README.md)
-- [Test sources](tests/drivers.hts) · [Details](#features)
+- [Test sources](tests/drivers.hts) · [Details](#key-features)
 - [mrX · Integration](https://github.com/mrXena/mrX/blob/develop/documents/usage.md) · [Packages](https://github.com/mrXena/mrX/blob/develop/documents/scripts/package/package.md) · [Framework tests](https://github.com/mrXena/mrX/blob/develop/documents/tests/test.md)
 - [Test matrix and tools](ci/README.md) · [GitHub Actions](https://github.com/mrXena/component-drivers/actions/workflows/ci.yml)
 

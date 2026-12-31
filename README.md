@@ -13,7 +13,7 @@
 
 [mrX](https://github.com/mrXena/mrX) 可选外扩芯片驱动组件，提供 GPIO 扩展、ADC、DAC、PWM 与 SPI NOR Flash 芯片后端。
 
-[功能概览](#功能概览) · [安装与配置](#安装与配置) · [快速上手](#快速上手) · [运行语义与限制](#运行语义与限制) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+[快速开始](#快速开始) · [文档目录](documents/README.md) · [本地验证与持续集成](#本地验证与持续集成)
 
 ## 架构概览
 
@@ -25,21 +25,7 @@ Application -> mrX GPIO / ADC / DAC / PWM / FLASH APIs
                 Platform GPIO / I2C / SPI -> external chip
 ```
 
-## 目录结构
-
-```text
-component-drivers/
-├── gpio/       # hc165, hc595, mcp23x17, pca9555, pcf8574
-├── adc/        # ads1x15, mcp3008
-├── dac/        # mcp4725, mcp4922
-├── pwm/        # pca9685
-├── flash/      # spi-nor
-├── documents/  # 文档目录
-├── tests/      # drivers.hts, test_bindings.py, pca9555.c, serial.c
-└── ci/         # run.py, README.md
-```
-
-## 功能概览
+## 核心特性
 
 | 外设  | 包名       | 仓库路径                                 | 芯片 / 功能                         | 依赖外设         |
 |-------|------------|------------------------------------------|-------------------------------------|------------------|
@@ -55,6 +41,20 @@ component-drivers/
 | PWM   | `pca9685`  | [pwm/pca9685](pwm/pca9685/README.md)     | PCA9685 16 通道 12 位 I2C PWM       | PWM、I2C         |
 | FLASH | `spi-nor`  | [flash/spi-nor](flash/spi-nor/README.md) | 通用 JEDEC SPI NOR Flash            | FLASH、SPI       |
 
+## 目录结构
+
+```text
+component-drivers/
+├── gpio/       # hc165, hc595, mcp23x17, pca9555, pcf8574
+├── adc/        # ads1x15, mcp3008
+├── dac/        # mcp4725, mcp4922
+├── pwm/        # pca9685
+├── flash/      # spi-nor
+├── documents/  # 文档目录
+├── tests/      # drivers.hts, test_bindings.py, pca9555.c, serial.c
+└── ci/         # run.py, README.md
+```
+
 ## 安装与配置
 
 准备 Python 3.11+ 和 Git，先为工程安装目标平台。在 mrX `develop` 根目录按需安装组件，`--path` 指定包所在子目录，`--ref` 可固定为标签或完整提交 ID。以下以 74HC595 为例。
@@ -68,7 +68,7 @@ python scripts kconfig
 
 ### 配置项
 
-各驱动不新增 Kconfig 开关，启用依赖框架外设开关，如 `MR_USE_DRIVER_GPIO`、`MR_USE_DRIVER_I2C`、`MR_USE_DRIVER_SPI`、`MR_USE_DRIVER_ADC`、`MR_USE_DRIVER_DAC`、`MR_USE_DRIVER_PWM`、`MR_USE_DRIVER_FLASH`。各包所需的开关与依赖见[功能概览](#功能概览)中对应包的 README。以下示例需要在 Kconfig 中启用 `MR_USE_DRIVER_GPIO`。CMake 自动收集 `components/hc595/` 下的源码，HTC 自动加载该目录下的 binding。手动维护工程时，将该目录下的 C 文件加入构建。
+各驱动不新增 Kconfig 开关，启用依赖框架外设开关，如 `MR_USE_DRIVER_GPIO`、`MR_USE_DRIVER_I2C`、`MR_USE_DRIVER_SPI`、`MR_USE_DRIVER_ADC`、`MR_USE_DRIVER_DAC`、`MR_USE_DRIVER_PWM`、`MR_USE_DRIVER_FLASH`。各包所需的开关与依赖见[功能概览](#核心特性)中对应包的 README。以下示例需要在 Kconfig 中启用 `MR_USE_DRIVER_GPIO`。CMake 自动收集 `components/hc595/` 下的源码，HTC 自动加载该目录下的 binding。手动维护工程时，将该目录下的 C 文件加入构建。
 
 也可以在工程的 `packages.toml` 中声明并执行 `python scripts package sync`：
 
@@ -81,7 +81,7 @@ hc595 = { git = "https://github.com/mrXena/component-drivers.git", path = "gpio/
 
 安装后可离线阅读 `components/<包名>/README.md`。早期标签 `v1.0.0` 的文档集中在仓库首页，未随包安装。
 
-## 快速上手
+## 快速开始
 
 将 SER、SRCLK、RCLK 接输出。不由软件控制时，保持 SRCLR 为高、OE 为低；上电时若需禁止输出，应单独控制 OE。
 
@@ -147,7 +147,7 @@ python ci/run.py --mrx ../mrX --job win64
 ## 文档导航
 
 - [包与接入文档](documents/README.md)
-- [测试源码](tests/drivers.hts) · [详细说明](#功能概览)
+- [测试源码](tests/drivers.hts) · [详细说明](#核心特性)
 - [mrX · 工程接入](https://github.com/mrXena/mrX/blob/develop/documents/usage.md) · [包管理](https://github.com/mrXena/mrX/blob/develop/documents/scripts/package/package.md) · [框架测试](https://github.com/mrXena/mrX/blob/develop/documents/tests/test.md)
 - [测试矩阵与工具链](ci/README.md) · [GitHub Actions](https://github.com/mrXena/component-drivers/actions/workflows/ci.yml)
 
