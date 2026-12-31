@@ -1,19 +1,19 @@
 # component-drivers 文档
 
-按芯片选择一个或多个包。每个接入指南都列出了总线依赖、HardTree 节点与配置示例。
+按芯片选择一个或多个驱动包。每个接入指南都列出了总线依赖、HardTree 节点与配置示例。
 
 ## 从哪里开始
 
 | 任务 | 阅读入口 |
-|---|---|
-| 按总线和芯片选择驱动，配置 HardTree 节点 | [核心特性](../README.md#核心特性) · [快速开始](../README.md#快速开始) |
-| 核对总线所有权、并发和失败恢复 | [使用说明](../README.md#运行语义与限制) · [常见问题](../README.md#常见问题) |
-| 复现 `win64` 任务 | [测试矩阵](../ci/README.md#测试矩阵) · [本地运行](../ci/README.md#本地运行指南) |
+|:---|:---|
+| 按总线和芯片选择驱动，跟随 HC595 示例快速接入 | [支持的驱动](../README.md#支持的驱动) · [快速开始](../README.md#快速开始) |
+| 核对总线所有权、并发和失败恢复 | [运行语义与限制](../README.md#运行语义与限制) · [常见问题](../README.md#常见问题) |
+| 复现 `win64` 验证任务 | [测试矩阵](../ci/README.md#测试矩阵) · [本地运行](../ci/README.md#本地运行指南) |
 
 ## 包与接入指南
 
 | 包名 | 包目录 | 安装后的说明 |
-|---|---|---|
+|:---|:---|:---|
 | [ads1x15](../adc/ads1x15/README.md) | `adc/ads1x15` | `components/ads1x15/README.md` |
 | [mcp3008](../adc/mcp3008/README.md) | `adc/mcp3008` | `components/mcp3008/README.md` |
 | [mcp4725](../dac/mcp4725/README.md) | `dac/mcp4725` | `components/mcp4725/README.md` |
@@ -28,11 +28,11 @@
 
 ## 安装与验证
 
-在 mrX 根目录执行。示例使用 `main`，可复现构建请将它替换为完整提交 SHA。
+在 `mrX/` 根目录执行。示例使用 `main`，可复现构建请替换为完整提交 SHA。
 
 ```bash
 python scripts package install https://github.com/mrXena/component-drivers.git --ref main --path adc/ads1x15
 python scripts package status ads1x15 --check
 ```
 
-从源码仓库运行测试，参见 [CI 说明](../ci/README.md)。更多命令见 [mrX 包管理](https://github.com/mrXena/mrX/blob/develop/documents/scripts/package/package.md)。
+从源码仓库运行测试参见 [CI 说明](../ci/README.md)。更多命令见 [mrX 包管理](https://github.com/mrXena/mrX/blob/develop/documents/scripts/package/package.md)。
